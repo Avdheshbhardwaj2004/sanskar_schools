@@ -8,10 +8,15 @@ function ReelCard({ reel }: { reel: InstagramReel }) {
   const { ref, inView } = useInView<HTMLVideoElement>()
   const [failed, setFailed] = useState(false)
   useEffect(() => { if (!inView) ref.current?.pause() }, [inView, ref])
-  return <article className="min-w-0 overflow-hidden rounded-2xl border border-navy/10 bg-white shadow-sm">
+  return <article className="insta-card">
+    <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="insta-card-profile" aria-label="Visit Sanskar Public School on Instagram">
+      <span className="insta-avatar"><img src="/logo.png" alt="" loading="lazy" width="32" height="32" /></span>
+      <span className="min-w-0 flex-1 truncate">sanskarpublicschoolmathura</span>
+      <SocialIcon name="instagram" size={15} />
+    </a>
     {failed ? <a href={reel.permalink} target="_blank" rel="noopener noreferrer" className="flex h-64 items-center justify-center gap-2 bg-navy text-sm text-white sm:h-72"><Icon name="play" /> Watch on Instagram</a> :
-      <video ref={ref} className="h-64 w-full bg-navy-deep object-contain sm:h-72" controls playsInline preload="none" poster={reel.thumbnail || undefined} src={reel.video} onError={() => setFailed(true)} aria-label={reel.caption || "Sanskar school reel"} />}
-    <a href={reel.permalink} target="_blank" rel="noopener noreferrer" className="flex min-h-16 items-center gap-3 px-4 py-3 text-navy transition-colors hover:text-teal">
+      <video ref={ref} className="h-64 w-full bg-[#18121e] object-contain sm:h-72" controls playsInline preload="none" poster={reel.thumbnail || undefined} src={reel.video} onError={() => setFailed(true)} aria-label={reel.caption || "Sanskar school reel"} />}
+    <a href={reel.permalink} target="_blank" rel="noopener noreferrer" className="insta-card-caption">
       <span className="min-w-0 flex-1"><span className="line-clamp-1 text-xs font-semibold">{reel.caption || "A moment at Sanskar"}</span><time dateTime={reel.timestamp} className="mt-1 block text-[11px] text-slate-500">{new Date(reel.timestamp).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}</time></span>
       <Icon name="external" size={15} className="shrink-0" />
     </a>
@@ -50,20 +55,23 @@ export default function InstagramReels() {
     return () => { disposed = true; controller.abort(); window.clearInterval(interval); document.removeEventListener("visibilitychange", onVisible) }
   }, [inView])
 
-  return <section id="instagram" ref={ref} aria-labelledby="instagram-title" className="border-b border-navy/5 bg-cream py-10 lg:py-12">
-    <div className="container grid items-center gap-6 lg:grid-cols-[1fr_1.1fr] lg:gap-12">
+  return <section id="instagram" ref={ref} aria-labelledby="instagram-title" className="insta-section">
+    <div className="container relative grid items-center gap-7 lg:grid-cols-[1fr_1.1fr] lg:gap-12">
       <div>
-        <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.15em] text-teal"><SocialIcon name="instagram" size={18} /> Beyond the classroom</span>
-        <h2 id="instagram-title" className="mt-3 text-navy">Little moments. Big memories.</h2>
-        <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-slate-600">A glimpse of learning, laughter and everyday life at Sanskar.</p>
-        <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-navy transition-colors hover:text-teal">@{INSTAGRAM_USERNAME} <Icon name="external" size={16} /></a>
+        <span className="insta-label"><SocialIcon name="instagram" size={17} /> THE SANSKAR EDIT</span>
+        <h2 id="instagram-title" className="insta-title">School life.<br /><span>Reel moments.</span></h2>
+        <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-[#6d5876]">Big laughs, little wins, and everything in between. Your peek into life at Sanskar.</p>
+        <div className="insta-tags" aria-label="Campus life"><span>#CampusDiaries</span><span>#MadeAtSanskar</span></div>
+        <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="insta-follow"><SocialIcon name="instagram" size={19} /> Follow our moments <Icon name="external" size={15} /></a>
+        <span className="mt-3 block text-[11px] font-medium text-[#796583]">@{INSTAGRAM_USERNAME}</span>
       </div>
-      <div aria-busy={loading}>
-        {loading ? <div className="grid grid-cols-2 gap-3" role="status"><span className="sr-only">Loading school reels</span>{[0, 1].map(item => <div key={item} className="h-80 animate-pulse rounded-2xl bg-navy/5" />)}</div> : feed?.reels.length ?
+      <div aria-busy={loading} className="min-w-0">
+        <div className="insta-feed-label"><span><Icon name="play" size={13} /> Fresh from our feed</span><span>Latest reels</span></div>
+        {loading ? <div className="grid grid-cols-2 gap-3" role="status"><span className="sr-only">Loading school reels</span>{[0, 1].map(item => <div key={item} className="h-80 animate-pulse rounded-3xl bg-fuchsia-100" />)}</div> : feed?.reels.length ?
           <div className="grid grid-cols-2 gap-3 sm:gap-4">{feed.reels.slice(0, 2).map(reel => <ReelCard key={reel.id} reel={reel} />)}</div> :
-          <a href={`${INSTAGRAM_URL}reels/`} target="_blank" rel="noopener noreferrer" className="group flex min-h-40 items-center gap-5 rounded-2xl border border-navy/10 bg-white p-6 transition-colors hover:border-teal/40">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#e9f4f2] text-teal"><SocialIcon name="instagram" size={28} /></span>
-            <span><span className="block text-base font-semibold text-navy">Catch up with Sanskar</span><span className="mt-2 block text-sm leading-relaxed text-slate-600">Watch our latest reels on Instagram.</span><span className="mt-3 inline-flex items-center gap-2 text-xs font-bold text-teal">Explore our reels <Icon name="arrow" size={16} /></span></span>
+          <a href={`${INSTAGRAM_URL}reels/`} target="_blank" rel="noopener noreferrer" className="group flex min-h-40 items-center gap-5 rounded-3xl border border-fuchsia-200 bg-white/80 p-6 transition-colors hover:border-fuchsia-400">
+            <span className="insta-fallback-icon"><SocialIcon name="instagram" size={28} /></span>
+            <span><span className="block text-base font-semibold text-[#302038]">Catch up with Sanskar</span><span className="mt-2 block text-sm leading-relaxed text-slate-600">Watch our latest reels on Instagram.</span><span className="mt-3 inline-flex items-center gap-2 text-xs font-bold text-fuchsia-700">Explore our reels <Icon name="arrow" size={16} /></span></span>
           </a>}
       </div>
     </div>
