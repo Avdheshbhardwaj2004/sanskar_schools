@@ -5,6 +5,17 @@ const API = "https://graph.instagram.com/v25.0"
 const FIFTEEN_MINUTES = 15 * 60 * 1000
 const WEEK = 7 * 24 * 60 * 60 * 1000
 const DAY = 24 * 60 * 60 * 1000
+export const CONNECTION_KEY = "_integrations/instagram/connection.json"
+
+export async function verifyInstagramToken(token: string) {
+  const signal = AbortSignal.timeout(8000)
+  const profile = z.object({ user_id: z.union([z.string(), z.number()]).transform(String), username: z.string() }).parse(
+    await graph("me", token, { fields: "user_id,username" }, signal),
+  )
+  if (profile.username.toLowerCase() !== INSTAGRAM_USERNAME || !/^\d+$/.test(profile.user_id)) throw new Error("Instagram account mismatch")
+  await latestReels(profile.user_id, token, signal)
+  return profile.user_id
+}
 
 type FeedState = {
   token: string
@@ -85,8 +96,10 @@ function publicFeed(state: FeedState): InstagramFeed {
 }
 
 export async function syncInstagram(env: Env): Promise<InstagramFeed> {
-  const seed = env.INSTAGRAM_ACCESS_TOKEN
-  const userId = env.INSTAGRAM_USER_ID
+  const connection = await env.FILES.get(CONNECTION_KEY)
+  const credentials = connection ? await connection.json<{ token: string; userId: string }>() : null
+  const seed = credentials?.token || env.INSTAGRAM_ACCESS_TOKEN
+  const userId = credentials?.userId || env.INSTAGRAM_USER_ID
   if (!seed || !userId || !/^\d+$/.test(userId)) return { status: "not_configured", reels: [], updatedAt: null }
   // Rotating the secret/account automatically starts a new private cache.
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${userId}:${seed}`))

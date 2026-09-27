@@ -10,6 +10,7 @@ import { contentSchemas } from "./content-validation"
 import { z } from "zod"
 import { PUBLIC_CONTENT_DEFAULTS } from "./defaults"
 import { instagramResponse, syncInstagram } from "./instagram"
+import { connectInstagram, instagramConnectPage } from "./instagram-connect"
 
 const LEAD_NOTIFY_TO = "sanskarschool2009@gmail.com"
 const SESSION_COOKIE = "sanskar_admin"
@@ -901,6 +902,7 @@ async function handleChangePassword(request: Request, env: Env, sessionUsername:
 async function route(request: Request, env: Env, context: ExecutionContext) {
   const url = new URL(request.url)
   const path = url.pathname.replace(/\/+$/, "") || "/"
+  if (path === "/instagram/connect") return instagramConnectPage(request)
   if (!path.startsWith("/api/")) return servePage(request, env)
   if (!mutationOriginIsValid(request)) return error("Invalid request origin.", 403)
   // Bound actual streamed bytes before JSON or multipart parsing; Content-Length alone is untrusted.
@@ -928,6 +930,7 @@ async function route(request: Request, env: Env, context: ExecutionContext) {
     return json({ ok: true })
   }
   if (path === "/api/instagram/reels" && request.method === "GET") return instagramResponse(env)
+  if (path === "/api/instagram/connect" && request.method === "POST") return connectInstagram(request, env)
   if (path === "/api/content" && request.method === "GET") {
     return json({ ok: true, content: await getContent(env.DB) }, 200, {
       "cache-control": "no-store",
