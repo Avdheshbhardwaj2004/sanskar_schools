@@ -21,7 +21,7 @@ test("Instagram without credentials exposes a useful empty state and makes no ex
 
 test("Instagram sync filters and paginates reels, caches privately, refreshes tokens and handles outages", async t => {
   const seed = "test-only-instagram-token"
-  let calls = 0, refreshes = 0, fail = false, wrongAccount = false, empty = false, single = false
+  let calls = 0, refreshes = 0, fail = false, wrongAccount = false, empty = false, single = false, processing = false
   let expectedToken = seed
   const mf = new Miniflare({
     ...options,
@@ -43,6 +43,10 @@ test("Instagram sync filters and paginates reels, caches privately, refreshes to
       if (url.pathname.endsWith("/12345")) return Response.json({ username: wrongAccount ? "different_school" : "sanskarpublicschoolmathura" })
       assert.ok(url.pathname.endsWith("/12345/media"))
       if (empty) return Response.json({ data: [] })
+      if (processing) return Response.json({ data: [
+        { ...reel("processing", "2026-09-29T10:00:00Z"), media_url: undefined },
+        reel("latest", "2026-09-25T10:00:00Z"),
+      ] })
       if (single) return Response.json({ data: [reel("only", "2026-09-25T10:00:00Z")] })
       if (!url.searchParams.has("after")) return Response.json({ data: [{ id: "photo", media_product_type: "FEED" }], paging: { next: "https://example.invalid/do-not-follow-raw-paging-url", cursors: { after: "page2" } } })
       assert.equal(url.searchParams.get("after"), "page2")
@@ -81,6 +85,21 @@ test("Instagram sync filters and paginates reels, caches privately, refreshes to
     const before = calls
     assert.equal((await (await request()).json()).reels.length, 2)
     assert.equal(calls, before)
+  })
+  await t.test("refreshes a legacy fifteen-minute cache after five minutes", async () => {
+    await expire({ checkedAt: Date.now() - 6 * 60000, nextAttempt: Date.now() + 9 * 60000 })
+    const before = calls
+    assert.equal((await (await request()).json()).status, "ready")
+    assert.ok(calls > before)
+  })
+  await t.test("keeps the newest published reel when Meta has no playable URL yet", async () => {
+    processing = true
+    await expire({})
+    const feed = await (await request()).json()
+    assert.deepEqual(feed.reels.map(item => item.id), ["processing", "latest"])
+    assert.equal(feed.reels[0].video, "")
+    assert.equal(feed.reels[0].permalink, "https://www.instagram.com/reel/processing/")
+    processing = false
   })
   await t.test("refreshes a long-lived token after seven days and persists it privately", async () => {
     await expire({ refreshedAt: Date.now() - 8 * 86400000 })

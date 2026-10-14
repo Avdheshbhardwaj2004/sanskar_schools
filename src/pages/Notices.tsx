@@ -18,7 +18,7 @@ export default function Notices() {
   return (
     <div className="bg-cream">
       <PageHero
-        eyebrow="Notices & downloads"
+        eyebrow="School notices & downloads"
         title="Important information, in one place."
         description="Open school circulars, admission documents and disclosures published through the official school notice system."
         image="/optimized/building01.jpg"

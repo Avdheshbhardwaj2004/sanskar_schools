@@ -51,7 +51,7 @@ export default function Achievements() {
   return (
     <div className="bg-cream">
       <PageHero
-        eyebrow="Results & recognition"
+        eyebrow="CBSE board results · Mathura"
         title="Board toppers 2025–26."
         description="Board results are one measure of growth. We celebrate the discipline, confidence and support behind every achievement."
         image="/optimized/gallery-campus-slide-2.jpg"

@@ -73,7 +73,7 @@ export default function Gallery() {
   return (
     <div className="bg-cream">
       <PageHero
-        eyebrow="Official photo & video gallery"
+        eyebrow="Sanskar Public School Mathura gallery"
         title="Real moments. Shared growth."
         description="Explore the photographs and videos published by Sanskar—from laboratories and Li'l Winners to sport, culture and mindful learning."
         image="/optimized/gallery-campus-slide-7.jpg"

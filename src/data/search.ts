@@ -36,6 +36,12 @@ export function structuredData(path: string, title: string, description: string,
     address: { "@type": "PostalAddress", streetAddress: settings.address || "Industrial Area, Site-A, Maholi Road", addressLocality: "Mathura", addressRegion: "Uttar Pradesh", postalCode: "281004", addressCountry: "IN" },
     sameAs: [AFFILIATION_URL, ...SOCIAL_LINKS.map(social => social.url)],
     identifier: { "@type": "PropertyValue", propertyID: "CBSE affiliation number", value: "2132432" },
+    slogan: "Indian Soch, International Approach",
+    // Coordinates from the school's own Google Maps embed on the contact page.
+    geo: { "@type": "GeoCoordinates", latitude: 27.4819, longitude: 77.6629 },
+    hasMap: "https://www.google.com/maps/search/?api=1&query=Sanskar+Public+School+Maholi+Road+Mathura",
+    areaServed: [{ "@type": "City", name: "Mathura" }, { "@type": "City", name: "Vrindavan" }],
+    knowsAbout: ["CBSE curriculum", "Nursery and preschool education", "Senior Secondary Science, Commerce and Humanities", "Vedic mathematics", "Sports coaching"],
   }
   const graph: Record<string, unknown>[] = [school,
     { "@type": "WebSite", "@id": websiteId, url: base + "/", name: "Sanskar Public School Mathura", publisher: { "@id": schoolId }, inLanguage: "en-IN" },

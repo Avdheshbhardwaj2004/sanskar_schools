@@ -16,6 +16,7 @@ import {
 import { usePageMeta } from "../hooks/usePageMeta"
 import useInView from "../hooks/useInView"
 import InstagramReels from "../components/InstagramReels"
+import SchoolComparison from "../components/SchoolComparison"
 
 export const LEADERSHIP = [
   {
@@ -463,7 +464,7 @@ function LeadershipSpotlight() {
             <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/65 to-transparent sm:bg-gradient-to-r sm:from-transparent sm:via-navy/85 sm:to-navy" />
             <div key={leader.name} className="content-transition relative ml-auto flex min-h-[520px] w-full flex-col justify-center p-8 text-white sm:w-[58%] sm:p-10">
               <Icon name="quote" className="text-gold" size={36} />
-              <p className="mt-6 font-display text-2xl leading-9">
+              <p className="mt-6 font-display text-xl leading-8 lg:text-[1.375rem] lg:leading-9">
                 “{leaderExcerpt(leader.message, 220)}”
               </p>
               <div className="mt-7">
@@ -726,9 +727,9 @@ function TestimonialCarousel() {
 
 export default function Home() {
   usePageMeta({
-    title: "Best School in Mathura | Sanskar Public School",
-    description: "Looking for the best school in Mathura? Explore Sanskar Public School for CBSE academics, Indian values, sports and admissions. Book a campus visit.",
-    keywords: "best school in Mathura, best school of Mathura, best CBSE school in Mathura, top 10 schools in Mathura, top 3 schools in Mathura, good schools in Mathura, CBSE school in Mathura, school admission Mathura",
+    title: "Best School in Mathura | CBSE, Nursery to XII | Sanskar Public School",
+    description: "Looking for the best CBSE school in Mathura? Sanskar Public School offers Nursery to Class XII on a 10-acre campus with labs, sports and Indian values.",
+    keywords: "best school in Mathura, best CBSE school in Mathura, top 10 schools in Mathura, top schools in Mathura, good schools in Mathura, CBSE school in Mathura, English medium school in Mathura, school admission Mathura",
     path: "/",
     image: "/optimized/gallery-campus-slide-3.jpg",
   })
@@ -737,6 +738,7 @@ export default function Home() {
     <div className="bg-cream">
       <HeroCarousel />
       <QuickActions />
+      <SchoolComparison />
 
       <section className="relative overflow-hidden py-20 lg:py-28">
         <AcademicShapes className="opacity-75" />
@@ -880,48 +882,52 @@ export default function Home() {
                 c: "AI, robotics, science, literary, arts and foundation learning.",
                 to: "/academics",
                 img: "/optimized/gallery-campus-slide-6.jpg",
+                alt: "Teacher guiding students in a Sanskar laboratory",
               },
               {
                 t: "Sports Arena",
                 c: "Indoor arena, grounds, courts, skating and swimming.",
                 to: "/sports-arena",
                 img: "/optimized/sports_arena.jpg",
+                alt: "Indoor sports arena at Sanskar Public School Mathura",
               },
               {
                 t: "Talent Academy",
                 c: "Monthly coaching in five focused sports programmes.",
                 to: "/talent-academy",
                 img: "/optimized/talent-academy-training.jpg",
+                alt: "Badminton coaching at Sanskar Talent Academy",
               },
               {
                 t: "Admissions",
                 c: "A clear process for both school learning journeys.",
                 to: "/admissions",
                 img: "/optimized/building01.jpg",
+                alt: "Sanskar Public School building on Maholi Road, Mathura",
               },
             ].map((card, index) => (
               <Reveal key={card.t} delay={index * 70}>
                 <Link
                   to={card.to}
-                  className="card interactive-card group block h-full overflow-hidden"
+                  className="card interactive-card group flex h-full flex-col overflow-hidden"
                 >
                   <div className="aspect-[4/3] overflow-hidden">
                     <Image
                       src={card.img}
-                      alt={card.t}
+                      alt={card.alt}
                       loading="lazy"
                       decoding="async"
                       className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.05]"
                     />
                   </div>
-                  <div className="p-6">
+                  <div className="flex flex-1 flex-col p-6">
                     <h3 className="font-display text-2xl font-semibold text-navy">
                       {card.t}
                     </h3>
                     <p className="mt-3 text-sm leading-7 text-slate-600">
                       {card.c}
                     </p>
-                    <span className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-blue">
+                    <span className="mt-auto inline-flex items-center gap-2 pt-5 text-xs font-bold text-blue">
                       Discover more <Icon name="arrow" size={15} />
                     </span>
                   </div>
@@ -945,7 +951,7 @@ export default function Home() {
           <Reveal>
             <p className="eyebrow eyebrow-teal">Schools in Mathura–Vrindavan</p>
             <h2 className="section-title mt-4">
-              From early years to Class XII.
+              Parent questions about schools in Mathura.
             </h2>
             <p className="section-copy mt-5">
               Families comparing CBSE schools in Mathura and Vrindavan can
@@ -961,6 +967,19 @@ export default function Home() {
                 Plan your route
               </Link>
             </div>
+            <ul className="mt-8 space-y-3 border-t border-slate-200 pt-6 text-[0.95rem]">
+              {[
+                ["Top 10 schools in Mathura: our shortlist", "/blog/top-10-schools-in-mathura-shortlist"],
+                ["How to choose the best school in Mathura", "/blog/choosing-best-school-in-mathura"],
+                ["School admission checklist for parents", "/blog/school-admission-mathura-parent-checklist"],
+              ].map(([label, to]) => (
+                <li key={to}>
+                  <Link to={to} className="group inline-flex items-center gap-2 font-semibold text-blue hover:text-navy">
+                    {label} <Icon name="arrow" size={15} className="transition-transform group-hover:translate-x-1" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </Reveal>
           <Reveal delay={80} className="space-y-3">
             {HOME_FAQS.map(([question, answer]) => (

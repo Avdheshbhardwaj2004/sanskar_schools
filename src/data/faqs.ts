@@ -1,5 +1,21 @@
 export const HOME_FAQS = [
   [
+    "How do I choose the best school in Mathura for my child?",
+    "Compare the curriculum, teaching support, published results, safety arrangements, total fees and daily travel time. Verify CBSE affiliation in the official record and visit the campus. At Sanskar, families can explore academics, achievements, facilities and school disclosures, then discuss their child's needs with the admissions team.",
+  ],
+  [
+    "Which is the best CBSE school in Mathura?",
+    "The best CBSE school is the one that fits your child, so shortlist a few and visit each. Sanskar Public School is a CBSE-affiliated Senior Secondary school (No. 2132432) on a 10-acre Maholi Road campus, teaching from Nursery to Class XII with Science, Commerce and Humanities, laboratories, sports facilities and values education.",
+  ],
+  [
+    "What are the top schools in Mathura?",
+    "Parents commonly compare CBSE schools such as Sanskar Public School, Delhi Public School Refinery Nagar, Rajiv International School and St. Dominic's. Our top 10 schools in Mathura guide lists ten options with links to verify each school's details. Sanskar is our own first choice, and we encourage families to visit before deciding.",
+  ],
+  [
+    "How can I check Sanskar's fees and transport options?",
+    "Ask the admissions office for the current written fee structure for your child's class and session. Confirm tuition, admission, transport and optional activity charges, along with route availability and pickup timings for your exact address in Mathura or Vrindavan.",
+  ],
+  [
     "Is Sanskar Public School CBSE affiliated?",
     "Yes. Sanskar Public School is a CBSE-affiliated Senior Secondary school in Mathura. The affiliation number is 2132432.",
   ],

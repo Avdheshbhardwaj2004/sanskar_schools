@@ -46,7 +46,7 @@ export default function Infrastructure() {
   return (
     <div className="bg-cream">
       <PageHero
-        eyebrow="Campus & infrastructure"
+        eyebrow="School campus & facilities in Mathura"
         title="Space to think, make and grow."
         description="A 10-acre campus in Mathura with academic laboratories, creative studios, learning technology, a rich library and flexible activity spaces."
         image="/optimized/building01.jpg"

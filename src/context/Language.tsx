@@ -74,6 +74,16 @@ const hindi: Record<string, string> = {
   "Explore coaching": "कोचिंग देखें",
   "Arena bookings": "एरीना बुकिंग",
   "Book, play and move": "बुक करें, खेलें और सक्रिय रहें",
+  "Sports arena in Mathura · Book, play and move":
+    "मथुरा में स्पोर्ट्स एरीना · बुक करें, खेलें और सक्रिय रहें",
+  "Sports coaching in Mathura": "मथुरा में खेल कोचिंग",
+  "CBSE academics in Mathura": "मथुरा में सीबीएसई शिक्षा",
+  "Our story, vision & values": "हमारी कहानी, दृष्टि और मूल्य",
+  "School campus & facilities in Mathura": "मथुरा में विद्यालय परिसर और सुविधाएँ",
+  "Preschool & nursery in Mathura · Li'l Winners":
+    "मथुरा में प्रीस्कूल और नर्सरी · लिल विनर्स",
+  "Contact Sanskar Public School, Mathura": "संस्कार पब्लिक स्कूल, मथुरा से संपर्क करें",
+  "School notices & downloads": "विद्यालय सूचनाएँ और डाउनलोड",
   "Sanskar Sports Arena": "संस्कार स्पोर्ट्स एरीना",
   "One arena, many ways to move": "एक एरीना, सक्रिय रहने के अनेक तरीके",
   "Play casually. Practise regularly. Grow confidently.":

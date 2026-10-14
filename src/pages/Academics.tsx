@@ -25,7 +25,7 @@ export default function Academics() {
 
   return (
     <div className="bg-cream">
-      <PageHero eyebrow="Academics" title="Strong foundations. Wider horizons." description="A CBSE education that gives students subject depth, communication skills, values and regular opportunities to apply what they learn." image="/optimized/class_01.jpg" imageAlt="Students focused on classroom learning at Sanskar Public School" action={{ label: "Start an admission enquiry", to: "/admissions#enquiry" }} />
+      <PageHero eyebrow="CBSE academics in Mathura" title="Strong foundations. Wider horizons." description="A CBSE education that gives students subject depth, communication skills, values and regular opportunities to apply what they learn." image="/optimized/class_01.jpg" imageAlt="Students focused on classroom learning at Sanskar Public School" action={{ label: "Start an admission enquiry", to: "/admissions#enquiry" }} />
 
       <section className="py-20 lg:py-28"><div className="container grid items-start gap-12 lg:grid-cols-[.9fr_1.1fr]"><Reveal><p className="eyebrow">Our learning approach</p><h2 className="section-title mt-4">Academic rigour with a sense of purpose.</h2></Reveal><Reveal delay={80}><p className="section-copy">Sanskar’s curriculum follows CBSE expectations while making space for the habits that sustain achievement: attention, inquiry, clear communication, ethical judgement and consistent practice.</p><p className="section-copy mt-4">Classroom learning is supported by laboratories, digital resources, Vedic mathematics, spoken English, activities and teacher guidance. The goal is not only to complete a syllabus, but to help students understand, retain and use what they know.</p></Reveal></div></section>
 

@@ -20,7 +20,7 @@ export default function Contact() {
   return (
     <div className="bg-cream">
       <PageHero
-        eyebrow="Contact & visit"
+        eyebrow="Contact Sanskar Public School, Mathura"
         title="Come and experience Sanskar."
         description="Meet the team, see the campus and discuss the right learning journey for your child."
         image="/optimized/building01.jpg"

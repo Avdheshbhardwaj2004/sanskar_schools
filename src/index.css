@@ -2,23 +2,24 @@
 
 /* A compact Instagram-inspired corner of the school homepage. */
 .insta-section { position: relative; overflow: hidden; padding: 48px 0; background: radial-gradient(ellipse at 90% 10%, #f5dfff 0, transparent 55%), radial-gradient(ellipse at 5% 95%, #ffe2d8 0, transparent 55%), #fff7fc; border-block: 1px solid #f1dfec; }
-.insta-label { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #e8cbe7; border-radius: 999px; background: #ffffffb3; color: #963578; font-size: 10px; font-weight: 700; letter-spacing: .14em; }
-#instagram .insta-title { margin-top: 20px; font-size: clamp(2rem, 3.4vw, 3rem); font-weight: 700; letter-spacing: -.045em; line-height: 1.08; color: #302038; }
+#instagram .insta-title { margin-top: 0; font-size: clamp(2rem, 3.4vw, 3rem); font-weight: 700; letter-spacing: -.045em; line-height: 1.08; color: #302038; }
 .insta-title span { color: #a52980; background: linear-gradient(110deg, #7935c7, #c22583 55%, #c64726); background-clip: text; -webkit-text-fill-color: transparent; }
-.insta-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 24px; font-size: 11px; font-weight: 600; color: #8e417f; }
-.insta-tags span { border-radius: 8px; background: #f2e5f3; padding: 5px 9px; }
 .insta-follow { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; gap: 10px; padding: 12px 20px; border-radius: 999px; color: white; background: linear-gradient(115deg, #7636bd, #bd237e 60%, #be402c); box-shadow: 0 6px 20px #be237e24; font-size: 13px; font-weight: 700; transition: transform .25s ease, box-shadow .25s ease; }
-.insta-feed-label { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 4px 12px; color: #806b88; font-size: 10px; }
-.insta-feed-label > span:first-child { display: inline-flex; align-items: center; gap: 6px; color: #853976; font-size: 11px; font-weight: 700; }
-.insta-card { min-width: 0; overflow: hidden; border-radius: 20px; border: 1px solid #eddde9; background: #fff; box-shadow: 0 8px 24px #6e296510; transition: transform .3s ease, box-shadow .3s ease; }
-.insta-card-profile { display: flex; align-items: center; gap: 7px; height: 49px; padding: 8px 10px; color: #48334e; font-size: 9px; font-weight: 700; }
-.insta-avatar { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 30px; height: 30px; padding: 2px; border-radius: 50%; background: linear-gradient(35deg, #ffc658, #ed427b, #9544d5); }
-.insta-avatar img { width: 26px; height: 26px; object-fit: contain; background: white; border: 2px solid white; border-radius: 50%; }
+.insta-card { min-width: 0; overflow: hidden; border-radius: 20px; border: 1px solid #eddde9; background: #fff; box-shadow: 0 8px 24px #6e296510; transition: transform .5s cubic-bezier(.22,1,.36,1), box-shadow .5s ease; }
+.insta-media { position: relative; aspect-ratio: 9 / 14; overflow: hidden; background: linear-gradient(150deg, #3b1d4f, #7a2357 55%, #b8462f); }
+.insta-poster { position: absolute; inset: 0; display: flex; width: 100%; align-items: center; justify-content: center; cursor: pointer; color: white; }
+.insta-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.22,1,.36,1); }
+.insta-poster::after { position: absolute; inset: 0; background: linear-gradient(to top, rgb(20 8 26 / .55), transparent 45%); content: ""; }
+.insta-play { position: relative; z-index: 1; display: flex; width: 58px; height: 58px; align-items: center; justify-content: center; border: 1px solid rgb(255 255 255 / .55); border-radius: 999px; background: rgb(255 255 255 / .2); backdrop-filter: blur(8px); box-shadow: 0 10px 30px rgb(0 0 0 / .25); transition: transform .3s ease, background-color .3s ease; }
+.insta-play svg { margin-left: 2px; }
+.insta-badge { position: absolute; z-index: 1; top: 10px; left: 10px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 999px; background: rgb(0 0 0 / .38); backdrop-filter: blur(6px); font-size: 11px; font-weight: 700; }
+.insta-poster:hover .insta-play, .insta-poster:focus-visible .insta-play { transform: scale(1.08); background: rgb(255 255 255 / .32); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .insta-poster:hover img { transform: scale(1.04); } }
 .insta-card-caption { display: flex; align-items: center; gap: 10px; min-height: 65px; padding: 12px; color: #48334e; transition: color .2s ease; }
 .insta-card-caption:hover { color: #b22785; }
 .insta-fallback-icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 56px; height: 56px; color: white; border-radius: 18px; background: linear-gradient(135deg, #8844cb, #dc377c, #ec9240); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .insta-card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px #6e29651c; } .insta-follow:hover { transform: translateY(-2px); box-shadow: 0 9px 24px #be237e38; } }
-@media (max-width: 639px) { .insta-section { padding: 36px 0; } .insta-card { border-radius: 16px; } .insta-card-profile { padding-inline: 7px; gap: 5px; } .insta-card-profile > svg { display: none; } }
+@media (max-width: 639px) { .insta-section { padding: 36px 0; } .insta-card { border-radius: 16px; } .insta-play { width: 48px; height: 48px; } }
 
 @font-face {
   font-family: "DM Sans";
@@ -93,7 +94,7 @@ h4, footer h2 { font-size: 1.125rem; }
 .button-outline:hover { border-color: #082b4f; background: #fff; }
 
 .card { border: 1px solid rgba(8,43,79,.09); border-radius: 1.5rem; background: rgba(255,255,255,.82); box-shadow: 0 16px 50px rgba(8,43,79,.055); }
-.interactive-card { transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease; }
+.interactive-card { transition: transform .5s cubic-bezier(.22,1,.36,1), box-shadow .5s ease, border-color .3s ease; }
 .interactive-card:hover { transform: translateY(-5px); border-color: rgba(21,93,137,.22); box-shadow: 0 24px 56px rgba(8,43,79,.12); }
 .icon-box { display: inline-flex; width: 3rem; height: 3rem; align-items: center; justify-content: center; border-radius: 1rem; background: #e9f4f2; color: #168779; }
 
@@ -103,14 +104,14 @@ h4, footer h2 { font-size: 1.125rem; }
 
 .field { width: 100%; min-height: 50px; border: 1px solid #d7e0e7; border-radius: .85rem; background: #fff; padding: .8rem 1rem; color: #172738; font-size: .95rem; outline: none; transition: border-color .2s ease, box-shadow .2s ease; }
 .field:focus { border-color: #155d89; box-shadow: 0 0 0 4px rgba(21,93,137,.1); }
-.reveal { opacity: 1; }
-.reveal.is-visible { animation: content-enter .65s cubic-bezier(.22,1,.36,1) backwards; }
+.reveal { opacity: 1; transform: none; transition: opacity .95s cubic-bezier(.22,1,.36,1), transform .95s cubic-bezier(.22,1,.36,1); }
+.reveal-pending { opacity: 0; transform: translateY(14px); }
 @keyframes content-enter { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes page-enter { from { opacity: .5; } to { opacity: 1; } }
 @keyframes image-enter { from { opacity: .3; } to { opacity: 1; } }
-.page-transition { animation: page-enter .38s cubic-bezier(.22,1,.36,1); }
+.page-transition { animation: page-enter .7s cubic-bezier(.22,1,.36,1); }
 .hero-slide { transition: opacity 1.1s cubic-bezier(.22,1,.36,1); }
-.content-transition { animation: content-enter .4s cubic-bezier(.22,1,.36,1); }
+.content-transition { animation: content-enter .65s cubic-bezier(.22,1,.36,1); }
 .button:active { transform: translateY(0) scale(.97); }
 .button svg { transition: translate .25s ease; }
 .button:hover svg { translate: 3px 0; }
@@ -118,9 +119,9 @@ header nav a { transition: background-color .2s ease, color .2s ease, transform 
 header nav a:active { transform: scale(.96); }
 main button { transition: background-color .2s ease, color .2s ease, box-shadow .2s ease, scale .2s ease; }
 main button:active { scale: .95; }
-main details[open] > p { animation: content-enter .3s ease-out; }
+main details[open] > p { animation: content-enter .5s ease-out; }
 .interactive-card:active { transform: translateY(-1px) scale(.99); }
-.reveal:focus-within { animation: none; }
+.reveal:focus-within { opacity: 1; transform: none; transition: none; }
 @media (prefers-reduced-motion: reduce) {
   .page-transition, .hero-slide, .content-transition, .reveal.is-visible, main details[open] > p { animation: none; }
   .button:active, .interactive-card:active, header nav a:active { transform: none; }
@@ -159,7 +160,7 @@ main .parent-voices .section-copy { font-size: .95rem; line-height: 1.7; max-wid
 
 .orbit-ring { border: 1px solid rgba(255,255,255,.14); animation: slow-spin 32s linear infinite; }
 .orbit-ring::after { position: absolute; top: 50%; left: -5px; width: 10px; height: 10px; border-radius: 999px; background: #e7a32d; box-shadow: 0 0 22px rgba(231,163,45,.7); content: ""; }
-.gallery-marquee { width: max-content; animation: gallery-marquee 42s linear infinite; }
+.gallery-marquee { width: max-content; animation: gallery-marquee 60s linear infinite; }
 .gallery-marquee:hover, .gallery-marquee:focus-within { animation-play-state: paused; }
 .shape-float { animation: shape-float 7s ease-in-out infinite; }
 .shape-float-delayed { animation: shape-float-delayed 9s ease-in-out infinite; }

@@ -187,7 +187,7 @@ export const DEFAULT_TESTIMONIALS: EditableTestimonial[] = [
 ]
 
 export const DEFAULT_SPORTS_ARENA: SportsArenaContent = {
-  eyebrow: "Book, play and move",
+  eyebrow: "Sports arena in Mathura · Book, play and move",
   title: "Sanskar Sports Arena",
   introduction:
     "A multi-sport destination in Mathura for casual play, active families and school-day physical development—with courts, grounds, skating and swimming in one connected environment.",

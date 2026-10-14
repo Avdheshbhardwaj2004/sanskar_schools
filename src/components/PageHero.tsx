@@ -31,8 +31,10 @@ export default function PageHero({
             <span aria-hidden="true">/</span>
             <span aria-current="page">{PAGE_SEO[pathname]?.title.split(" | ")[0] || eyebrow}</span>
           </nav>
-          <p className="eyebrow eyebrow-light">{eyebrow}</p>
-          <h1 className="mt-4 font-display text-5xl font-semibold leading-[1.02] text-white sm:text-6xl lg:text-7xl">
+          {/* The eyebrow names the topic (e.g. "CBSE academics in Mathura"), so it
+              belongs to the page heading rather than sitting beside it. */}
+          <h1 className="font-display text-5xl font-semibold leading-[1.02] text-white sm:text-6xl lg:text-7xl">
+            <span className="mb-4 block text-[0.76rem] leading-none"><span className="eyebrow eyebrow-light font-sans">{eyebrow}</span></span>{" "}
             {title}
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-8 text-white/80 sm:text-xl">

@@ -2,7 +2,7 @@ import { z } from "zod"
 import { INSTAGRAM_USERNAME, type InstagramFeed, type InstagramReel } from "../src/data/social"
 
 const API = "https://graph.instagram.com/v25.0"
-const FIFTEEN_MINUTES = 15 * 60 * 1000
+const FEED_INTERVAL = 5 * 60 * 1000
 const WEEK = 7 * 24 * 60 * 60 * 1000
 const DAY = 24 * 60 * 60 * 1000
 export const CONNECTION_KEY = "_integrations/instagram/connection.json"
@@ -74,7 +74,9 @@ async function latestReels(userId: string, token: string, signal: AbortSignal) {
       if (media.media_product_type !== "REELS" || reels.some(reel => reel.id === media.id)) continue
       const permalink = safeUrl(media.permalink, "permalink")
       const video = safeUrl(media.media_url, "media")
-      if (!permalink || !video || !media.timestamp || !Number.isFinite(Date.parse(media.timestamp))) continue
+      // A published reel may not have a playable URL yet. Keep its official
+      // link so a newer post isn't silently replaced by an older video.
+      if (!permalink || (media.media_url && !video) || !media.timestamp || !Number.isFinite(Date.parse(media.timestamp))) continue
       reels.push({ id: media.id, caption: (media.caption || "").slice(0, 2200), permalink, video, thumbnail: safeUrl(media.thumbnail_url, "media"), timestamp: media.timestamp })
     }
     if (reels.length >= 2 || !payload.paging?.next) break
@@ -108,7 +110,8 @@ export async function syncInstagram(env: Env): Promise<InstagramFeed> {
   const saved = await env.FILES.get(key)
   const now = Date.now()
   const state: FeedState = saved ? await saved.json<FeedState>() : { token: seed, refreshedAt: now, checkedAt: 0, nextAttempt: 0, reels: [], status: "unavailable" }
-  if (now < state.nextAttempt) return publicFeed(state)
+  const nextAttempt = state.status === "ready" ? Math.min(state.nextAttempt, state.checkedAt + FEED_INTERVAL) : state.nextAttempt
+  if (now < nextAttempt) return publicFeed(state)
   const signal = AbortSignal.timeout(8000)
   try {
     if (now - state.refreshedAt >= WEEK) {
@@ -123,7 +126,7 @@ export async function syncInstagram(env: Env): Promise<InstagramFeed> {
     }
     state.reels = await latestReels(userId, state.token, signal)
     state.checkedAt = now
-    state.nextAttempt = now + FIFTEEN_MINUTES
+    state.nextAttempt = now + FEED_INTERVAL
     state.status = "ready"
   } catch (caught) {
     // Never log Meta responses, token-bearing URLs, or the private state.

@@ -46,7 +46,7 @@ export default function LittleWinners() {
   return (
     <div className="bg-cream">
       <PageHero
-        eyebrow="Sanskar Li'l Winners"
+        eyebrow="Preschool & nursery in Mathura · Li'l Winners"
         title="Small steps. Bright beginnings."
         description="A warm, active early-years environment where curiosity, confidence and good habits grow together."
         image="/optimized/little-winners-learning.jpg"

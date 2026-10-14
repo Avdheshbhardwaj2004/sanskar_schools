@@ -83,6 +83,27 @@ export default function Admissions() {
         action={{ label: "Go to enquiry form", to: "/admissions#enquiry" }}
       />
 
+      <section id="fees-and-transport" aria-labelledby="fees-title" className="scroll-mt-24 bg-white py-14">
+        <div className="container grid gap-8 lg:grid-cols-2">
+          <div>
+            <p className="eyebrow eyebrow-teal">Plan your school budget and journey</p>
+            <h2 id="fees-title" className="section-title mt-4">School fees and transport in Mathura.</h2>
+            <p className="section-copy mt-5">Request the current written fee structure for your child's class and academic session. The admissions office will confirm the applicable amounts, payment schedule and available transport before you decide.</p>
+            <a href="#enquiry" className="button button-primary mt-6">Request fees and route details</a>
+          </div>
+          <div className="rounded-2xl bg-cream p-7">
+            <h3 className="font-display text-2xl font-semibold text-navy">What to confirm with the admissions team</h3>
+            <ul className="mt-5 list-disc space-y-3 pl-5 text-[0.95rem] leading-7 text-slate-600 marker:text-teal">
+              <li>Tuition, admission and any annual charges; payment dates and applicable refund terms.</li>
+              <li>Books, uniforms and activities: what is included and what is charged separately.</li>
+              <li>Transport availability, charges, pickup point and travel time for your exact address.</li>
+              <li>Grade eligibility, current seat availability and documents needed to apply.</li>
+            </ul>
+            <p className="mt-5 border-t border-navy/10 pt-5 text-[0.95rem] leading-7 text-slate-600">Talent Academy coaching has separate registration. The online fee-payment portal is for payments; contact admissions for a fee quotation.</p>
+          </div>
+        </div>
+      </section>
+
       <section id="enquiry" className="scroll-mt-24 py-20 lg:py-28">
         <div className="container grid gap-12 lg:grid-cols-[1.05fr_.95fr]">
           <Reveal>

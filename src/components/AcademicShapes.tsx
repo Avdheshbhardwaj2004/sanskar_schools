@@ -6,7 +6,6 @@ export default function AcademicShapes({
   className?: string
 }) {
   const line = tone === "dark" ? "border-white/15" : "border-navy/10"
-  const fill = tone === "dark" ? "bg-white/[.06]" : "bg-blue/[.06]"
   return (
     <div
       className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}
@@ -14,9 +13,6 @@ export default function AcademicShapes({
     >
       <span
         className={`shape-float absolute -right-12 top-12 h-40 w-40 rounded-full border-[18px] ${line}`}
-      />
-      <span
-        className={`shape-float-delayed absolute left-[7%] top-[18%] h-16 w-16 rotate-12 rounded-2xl border ${line} ${fill}`}
       />
       <span className="shape-float absolute bottom-[10%] right-[18%] h-4 w-4 rounded-full bg-gold shadow-[0_0_0_10px_rgba(231,163,45,.12)]" />
       <svg

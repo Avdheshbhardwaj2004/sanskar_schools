@@ -11,6 +11,7 @@ export default function Reveal({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
+  const [pending, setPending] = useState(false);
 
   useEffect(() => {
     const node = ref.current;
@@ -19,6 +20,13 @@ export default function Reveal({
       setVisible(true);
       return;
     }
+    // Keep server-rendered and above-the-fold content readable; only prepare
+    // off-screen content for a gentle entrance, without a visible flash.
+    if (node.getBoundingClientRect().top < window.innerHeight) {
+      setVisible(true);
+      return;
+    }
+    setPending(true);
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -26,7 +34,7 @@ export default function Reveal({
           observer.unobserve(node);
         }
       },
-      { threshold: 0, rootMargin: "80px 0px" },
+      { threshold: 0, rootMargin: "0px 0px -32px 0px" },
     );
     observer.observe(node);
     return () => observer.disconnect();
@@ -35,8 +43,8 @@ export default function Reveal({
   return (
     <div
       ref={ref}
-      className={`reveal ${visible ? "is-visible" : ""} ${className}`}
-      style={{ animationDelay: `${Math.min(delay, 150)}ms` }}
+      className={`reveal ${pending && !visible ? "reveal-pending" : ""} ${visible ? "is-visible" : ""} ${className}`}
+      style={{ transitionDelay: `${Math.min(delay, 220)}ms` }}
     >
       {children}
     </div>

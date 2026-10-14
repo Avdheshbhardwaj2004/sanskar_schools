@@ -75,7 +75,7 @@ export default function TalentAcademy() {
   return (
     <div className="bg-cream">
       <PageHero
-        eyebrow="Structured monthly coaching"
+        eyebrow="Sports coaching in Mathura"
         title="Sanskar Talent Academy"
         description="Professional guidance, purposeful practice and progressive skill-building in five sports—open to students and the wider Mathura community."
         image="/optimized/talent-academy-training.jpg"

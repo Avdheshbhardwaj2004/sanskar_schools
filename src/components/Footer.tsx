@@ -19,6 +19,13 @@ const quickLinks = [
   ["Admissions", "/admissions"],
 ]
 
+const parentGuides = [
+  ["Best school in Mathura: how to choose", "/blog/choosing-best-school-in-mathura"],
+  ["Top 10 schools in Mathura", "/blog/top-10-schools-in-mathura-shortlist"],
+  ["School admission checklist", "/blog/school-admission-mathura-parent-checklist"],
+  ["Nursery admission in Mathura", "/little-winners"],
+]
+
 export default function Footer() {
   const { settings } = useSiteContent()
   return (
@@ -144,6 +151,12 @@ export default function Footer() {
           </ul>
         </div>
       </div>
+      <nav aria-label="Parent guides" className="container flex flex-col gap-3 border-t border-white/10 py-6 text-sm text-white/65 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
+        <span className="text-xs font-bold uppercase tracking-[.14em] text-gold">Parent guides</span>
+        {parentGuides.map(([label, to]) => (
+          <Link key={to} to={to} className="transition-colors hover:text-gold">{label}</Link>
+        ))}
+      </nav>
       <div className="container flex flex-wrap gap-x-6 gap-y-3 pb-8 text-sm text-white/80">
         <Link to="/privacy" className="hover:text-gold">Privacy notice</Link>
         <Link to="/website-terms" className="hover:text-gold">Website terms</Link>

@@ -23,10 +23,11 @@ An authenticated Cloudflare operator can run `node scripts/create-instagram-link
 
 The link's random capability stays in a URL fragment, is cleared from the address bar, and is sent only in the setup request header. Setup pages have no analytics or external scripts. Tickets are claimed atomically and cannot be reused; a failed verification requires a new link. The private `_integrations/instagram/connection.json` object and token cache must never be published. To return to environment credentials, an authorized operator can remove that connection object. Keep the R2 bucket private.
 
-- A Cloudflare cron runs every 15 minutes. A page request also updates an expired cache, and an open page refreshes every 15 minutes or when its tab becomes visible.
+- A Cloudflare cron runs every 15 minutes. Requests refresh the shared feed cache after five minutes. While the section is near the viewport, the browser checks once per minute and when its tab becomes visible; revisiting the section also checks for updates.
 - The server verifies the connected username, filters `media_product_type: REELS`, skips photo posts, follows pagination (up to 1,000 recent media items), and returns the newest two by publication time. Only published media visible to the authorized API account can appear.
 - Long-lived tokens refresh automatically after seven days. Refreshed credentials and the feed cache are kept in a private R2 object without a public media record. Keep this bucket private. No token reaches the browser. Revoked access, a password/security change or an expired token may require the account owner to reconnect; replace the secret with a new long-lived token in that case.
 - API failures retry after five minutes. Previously fetched reels can remain visible for up to 24 hours; older previews are removed because media URLs expire. The Instagram profile link remains available, and failed video playback offers a link to the original reel.
+- Published reels without a playable media URL remain in the newest-two selection with a direct Instagram link. A refreshed video URL resets playback errors; transient browser request failures retain the last successfully loaded feed.
 - Videos use `preload="none"`, never autoplay, and pause off screen. The feed request is deferred until the section approaches the viewport. No Instagram embed script is loaded.
 - Replacing the user ID or token starts a fresh cache. Old private cache objects can be removed from `_integrations/instagram/` after credential rotation.
 
