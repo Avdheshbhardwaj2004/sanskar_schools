@@ -44,6 +44,22 @@ The school Worker retains `npm run build` and `npm run deploy`. GitHub Actions
 also checks both applications. Do not assume a Git push deployed successfully:
 verify the Cloudflare build and the live domain.
 
+## Live operation
+
+The initial release was published on 9 December 2026. The old Google redirect
+has been disabled. HTTPS now serves this page directly at the event subdomain.
+Cloudflare's GitHub build connection was configured for `sanskar-khelotsav`.
+
+Open `https://sanskarschools.com/admin`, sign in with the existing school account,
+and choose **Khelotsav**. Search and pagination cover all registrations; the
+Excel download includes all records, not only the current page. Photos are
+available only through authenticated admin links.
+
+Validation: 31 automated tests passed. Signed-out live desktop/mobile checks
+verified the domain, photo, conditional ID fields and readiness. Simulated camera
+capture passed with the production security policy. Real persistence and Excel
+tests used isolated local storage. No test visitor was submitted to production.
+
 Disable only the former Khelotsav Redirect Rule after the event custom domain is
 active. No changes to apex/www DNS, email, or nameservers are required.
 
