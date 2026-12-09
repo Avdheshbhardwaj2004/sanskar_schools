@@ -4,7 +4,7 @@
   "account_id": "6278b9fd133db5295e7a2bebfc1ec737",
   "main": "worker.mjs",
   "compatibility_date": "2026-05-22",
-  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
   "routes": [{ "pattern": "khelotsav.sanskarschools.com", "custom_domain": true }],
   "d1_databases": [{ "binding": "DB", "database_name": "sanskar-school-db", "database_id": "a86af277-2236-4055-9f61-8bc51c3ea5ad", "migrations_dir": "../drizzle" }],
   "r2_buckets": [{ "binding": "FILES", "bucket_name": "sanskar-school-media" }],
