@@ -261,6 +261,28 @@ test("production Worker: routes, authentication, content, D1, R2 and failed emai
     assert.equal((await (await mf.getR2Bucket("FILES")).list()).objects.length, 0)
     await db.prepare("DROP TRIGGER reject_media").run()
   })
+  await t.test("Khelotsav records and photos require admin access; Excel and status work", async () => {
+    const id = crypto.randomUUID()
+    const bucket = await mf.getR2Bucket("FILES")
+    await bucket.put("khelotsav/test/selfie.jpg", new Uint8Array([255,216,255,217]))
+    await db.prepare("INSERT INTO khelotsav_registrations (id,reference,category,visitor,phone,selfie_key,payload_hash,consent_at,created_at) VALUES (?,?,?,?,?,?,?,?,?)").bind(id,"TEST-REF","Guardian","=Test visitor","9876543210","khelotsav/test/selfie.jpg","hash",Date.now(),Date.now()).run()
+    const signedIn = cookie
+    cookie = ""
+    for (const path of ["/api/admin/khelotsav", "/api/admin/khelotsav.xlsx", `/api/admin/khelotsav/${id}/selfie`]) assert.equal((await request(path)).status,401)
+    cookie = signedIn
+    const list = await (await request("/api/admin/khelotsav?q=Test")).json()
+    assert.equal(list.rows[0].visitor,"=Test visitor")
+    assert.equal(list.rows[0].selfie_key,undefined)
+    assert.equal((await request(`/api/admin/khelotsav/${id}/selfie`)).headers.get("cache-control"),"no-store")
+    const excel = await request("/api/admin/khelotsav.xlsx")
+    assert.equal(excel.status,200)
+    assert.match(excel.headers.get("content-type"),/spreadsheetml/)
+    assert.equal(Buffer.from(await excel.arrayBuffer()).subarray(0,2).toString(),"PK")
+    assert.equal((await json(`/api/admin/khelotsav/${id}`,"PATCH",{status:"attended"})).status,200)
+    assert.equal((await db.prepare("SELECT status FROM khelotsav_registrations WHERE id = ?").bind(id).first()).status,"attended")
+    await db.prepare("DELETE FROM khelotsav_registrations WHERE id = ?").bind(id).run()
+    await bucket.delete("khelotsav/test/selfie.jpg")
+  })
   await t.test("enquiry survives failed email and is visible in dashboard and CSV", async () => {
     const lead = { studentName: "=1+1", parentName: "Test Parent", phone: "9999999999", grade: "Grade 1", wing: "School", email: "", source: "automated-test" }
     const response = await json("/api/leads", "POST", lead)

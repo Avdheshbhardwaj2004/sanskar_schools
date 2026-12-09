@@ -11,6 +11,7 @@ import { z } from "zod"
 import { PUBLIC_CONTENT_DEFAULTS } from "./defaults"
 import { instagramResponse, syncInstagram } from "./instagram"
 import { connectInstagram, instagramConnectPage } from "./instagram-connect"
+import { khelotsavAdmin } from "./khelotsav-admin"
 
 const LEAD_NOTIFY_TO = "sanskarschool2009@gmail.com"
 const SESSION_COOKIE = "sanskar_admin"
@@ -972,6 +973,7 @@ async function route(request: Request, env: Env, context: ExecutionContext) {
   if (path === "/api/admin/dashboard" && request.method === "GET") {
     return handleAdminDashboard(env, session.username)
   }
+  if (path === "/api/admin/khelotsav" || path === "/api/admin/khelotsav.xlsx" || path.startsWith("/api/admin/khelotsav/")) return khelotsavAdmin(request, env)
   if (path === "/api/admin/users" && request.method === "POST") {
     return handleAdminCreate(request, env, session.username)
   }

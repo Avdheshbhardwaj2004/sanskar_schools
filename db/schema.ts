@@ -1,5 +1,16 @@
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core"
 
+export const khelotsavRegistrations = sqliteTable("khelotsav_registrations", {
+  id: text("id").primaryKey(), reference: text("reference").notNull().unique(),
+  category: text("category").notNull(), visitor: text("visitor").notNull(),
+  phone: text("phone").notNull(), email: text("email").notNull().default(""),
+  school: text("school").notNull().default(""), companion: text("companion").notNull().default(""),
+  message: text("message").notNull().default(""), attendees: integer("attendees").notNull().default(1),
+  selfieKey: text("selfie_key").notNull(), idKey: text("id_key").notNull().default(""),
+  payloadHash: text("payload_hash").notNull(), status: text("status").notNull().default("new"),
+  consentAt: integer("consent_at").notNull(), createdAt: integer("created_at").notNull(),
+}, table => [index("idx_khelotsav_created").on(table.createdAt)])
+
 export const content = sqliteTable("content", {
   key: text("key").primaryKey(),
   value: text("value").notNull(),
