@@ -1,74 +1,152 @@
 const $ = id => document.getElementById(id);
-let stream, selfie = '', idPhoto = '', idGeneration = 0, reference = '', busy = false, ready = false, confirmed = '';
+let activeCamera, reference = '', busy = false, ready = false, confirmed = '';
 const message = text => { $('status').textContent = text; };
-function stopCamera() {
-  if (stream) stream.getTracks().forEach(track => track.stop());
-  stream = null; $('video').srcObject = null; $('video').hidden = true;
-  $('capture').hidden = $('cancel-camera').hidden = true; $('open-camera').hidden = false;
-  $('selfie-preview').hidden = !selfie; $('camera-placeholder').hidden = Boolean(selfie);
-}
-function categoryChanged() {
-  const student = $('category').value === 'Student';
-  $('student-fields').hidden = !student; $('school').required = $('id-photo').required = student;
-  for (const id of ['school','companion','id-photo']) $(id).disabled = !student;
-  $('attendees').hidden = !$('category').value;
-  const count = student && $('companion').value.trim() ? 2 : 1;
-  $('attendee-text').textContent = `${count} ${count === 1 ? 'person' : 'people'} attending`;
-}
-$('category').addEventListener('change', categoryChanged); $('companion').addEventListener('input', categoryChanged);
+const idMessage = text => { $('id-status').textContent = text; };
+
 function jpeg(image, width, height, max) {
   const canvas = document.createElement('canvas'), ratio = Math.min(1, max / Math.max(width,height));
   canvas.width = Math.max(1,Math.round(width * ratio)); canvas.height = Math.max(1,Math.round(height * ratio));
   canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
   return canvas.toDataURL('image/jpeg',.82);
 }
-$('id-photo').addEventListener('change', async () => {
-  const generation = ++idGeneration; idPhoto = ''; $('id-preview').hidden = true;
-  const file = $('id-photo').files[0]; if (!file) { $('id-help').textContent = 'A clear photo of your school ID. Maximum 15 MB.'; return; }
-  const url = URL.createObjectURL(file);
-  try {
-    if (!file.type.startsWith('image/') || file.size > 15*1024*1024) throw Error('Choose an image smaller than 15 MB.');
-    $('id-help').textContent = 'Preparing photo...';
-    const image = new Image(); image.src = url; await image.decode();
-    if (generation !== idGeneration) return;
-    idPhoto = jpeg(image,image.naturalWidth,image.naturalHeight,1500);
-    $('id-preview').src = idPhoto; $('id-preview').hidden = false;
-    $('id-help').textContent = 'Photo ready. Make sure the ID details are readable.'; message('');
-  } catch (error) {
-    if(generation === idGeneration){$('id-photo').value = ''; $('id-help').textContent = 'Choose a JPG, PNG or WebP photo, up to 15 MB.'; message(error.message || 'This photo could not be opened. Try a JPG or PNG.');}
-  } finally {URL.revokeObjectURL(url);}
+
+function stopCamera() {
+  if (!activeCamera) return;
+  const { camera, stream } = activeCamera;
+  activeCamera = null;
+  stream?.getTracks().forEach(track => track.stop());
+  camera.video.srcObject = null;
+  camera.video.hidden = camera.capture.hidden = camera.cancel.hidden = true;
+  camera.open.hidden = false;
+  camera.open.disabled = false;
+  camera.preview.hidden = !camera.photo;
+  if (camera.placeholder) camera.placeholder.hidden = Boolean(camera.photo);
+}
+
+function setupCamera({video, preview, open, capture, cancel, placeholder, facingMode, max, showMessage, onCapture}) {
+  const camera = {video:$(video), preview:$(preview), open:$(open), capture:$(capture),
+    cancel:$(cancel), placeholder:placeholder && $(placeholder), photo:''};
+
+  camera.open.addEventListener('click', async () => {
+    stopCamera();
+    const session = {camera};
+    activeCamera = session;
+    camera.open.disabled = true;
+    camera.cancel.hidden = false;
+    showMessage('');
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) throw Error('Camera unavailable');
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video:{facingMode:{ideal:facingMode},width:{ideal:max},height:{ideal:max}}, audio:false
+      });
+      if (session !== activeCamera || document.hidden) {
+        stream.getTracks().forEach(track => track.stop());
+        if (session === activeCamera) stopCamera();
+        return;
+      }
+      session.stream = stream;
+      camera.video.srcObject = stream;
+      camera.video.hidden = false;
+      camera.preview.hidden = true;
+      if (camera.placeholder) camera.placeholder.hidden = true;
+      await camera.video.play();
+      if (session !== activeCamera) return;
+      camera.open.hidden = true;
+      camera.open.disabled = false;
+      camera.capture.hidden = false;
+      if (document.activeElement === camera.open || document.activeElement === document.body) camera.capture.focus();
+    } catch (error) {
+      if (session !== activeCamera) return;
+      stopCamera();
+      showMessage(error.name === 'NotAllowedError'
+        ? 'Camera permission was denied. Allow camera access in your browser settings, then try again.'
+        : 'Camera unavailable. Close other camera apps and open this link directly in Chrome or Safari, then try again.');
+    }
+  });
+
+  camera.cancel.addEventListener('click', () => {
+    stopCamera();
+    showMessage('');
+    camera.open.focus();
+  });
+
+  camera.capture.addEventListener('click', () => {
+    if (!camera.video.videoWidth || !camera.video.videoHeight) {
+      showMessage('Wait a moment for the camera to become ready.');
+      return;
+    }
+    try {
+      camera.photo = jpeg(camera.video, camera.video.videoWidth, camera.video.videoHeight, max);
+    } catch {
+      showMessage('The photo could not be taken. Try again.');
+      return;
+    }
+    camera.preview.src = camera.photo;
+    stopCamera();
+    onCapture(camera);
+    camera.open.focus();
+  });
+
+  return camera;
+}
+
+const schoolIdCamera = setupCamera({
+  video:'id-video', preview:'id-preview', open:'open-id-camera', capture:'capture-id',
+  cancel:'cancel-id-camera', facingMode:'environment', max:1500, showMessage:idMessage,
+  onCapture(camera) {
+    camera.open.textContent = 'Retake ID photo';
+    idMessage('Photo ready. Make sure the ID details are readable.');
+    message('');
+  }
 });
-$('open-camera').addEventListener('click', async () => {
-  $('open-camera').disabled = true; message('');
-  try {
-    if(!navigator.mediaDevices?.getUserMedia) throw Error('Camera unavailable');
-    const acquired = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:800},height:{ideal:800}},audio:false});
-    if(document.hidden || busy || confirmed){acquired.getTracks().forEach(t=>t.stop());return;}
-    stream = acquired; $('video').srcObject = stream; $('video').hidden = false; await $('video').play();
-    $('camera-placeholder').hidden = $('selfie-preview').hidden = $('open-camera').hidden = true;
-    $('capture').hidden = $('cancel-camera').hidden = false;
-  } catch(error) {
-    stopCamera(); message(error.name === 'NotAllowedError' ? 'Camera permission was denied. Allow camera access in your browser settings, then try again.' : 'Camera unavailable. Close other camera apps and open this link directly in Chrome or Safari, then try again.');
-  } finally {$('open-camera').disabled = false;}
+const selfieCamera = setupCamera({
+  video:'video', preview:'selfie-preview', open:'open-camera', capture:'capture',
+  cancel:'cancel-camera', placeholder:'camera-placeholder', facingMode:'user', max:800,
+  showMessage:message,
+  onCapture(camera) {
+    camera.open.textContent = 'Retake selfie';
+    $('selfie-state').textContent = 'PHOTO READY';
+    $('selfie-state').classList.add('ready');
+    message('');
+  }
 });
-$('cancel-camera').addEventListener('click', stopCamera);
-$('capture').addEventListener('click', () => {
-  const video = $('video'); if(!video.videoWidth){message('Wait a moment for the camera to become ready.');return;}
-  selfie = jpeg(video,video.videoWidth,video.videoHeight,800);
-  $('selfie-preview').src = selfie; stopCamera();
-  $('open-camera').textContent = 'Retake selfie'; $('selfie-state').textContent = 'PHOTO READY'; $('selfie-state').classList.add('ready'); message('');
-});
+
+function categoryChanged() {
+  const student = $('category').value === 'Student';
+  $('student-fields').hidden = !student;
+  $('school').required = student;
+  for (const id of ['school','companion']) $(id).disabled = !student;
+  if (!student) {
+    if (activeCamera?.camera === schoolIdCamera) stopCamera();
+    schoolIdCamera.photo = '';
+    schoolIdCamera.preview.hidden = true;
+    schoolIdCamera.preview.removeAttribute('src');
+    schoolIdCamera.open.textContent = 'Open ID camera';
+    idMessage('');
+  }
+  $('attendees').hidden = !$('category').value;
+  const count = student && $('companion').value.trim() ? 2 : 1;
+  $('attendee-text').textContent = `${count} ${count === 1 ? 'person' : 'people'} attending`;
+}
+$('category').addEventListener('change', categoryChanged);
+$('companion').addEventListener('input', categoryChanged);
+
 $('form').addEventListener('submit', async event => {
   event.preventDefault(); if(busy) return;
   if(!ready){message('Registration is temporarily unavailable. Please try again shortly or call the school.');return;}
   if($('visitor').value.trim().length < 2 || ($('category').value === 'Student' && $('school').value.trim().length < 2)){message('Please enter your full name and school details.');return;}
-  if($('category').value === 'Student' && !idPhoto){message('Wait for your school ID photo to finish preparing.');return;}
-  if(stream){message('Take your selfie, or cancel the camera to keep your previous photo.');$('capture').focus();return;}
-  if(!selfie){message('Please take your live selfie before registering.');$('open-camera').focus();return;}
+  if(activeCamera){
+    const {camera} = activeCamera;
+    message(camera.capture.hidden ? 'Wait for the camera to open or cancel it.' : 'Take the photo or cancel the camera before registering.');
+    (camera.capture.hidden ? camera.cancel : camera.capture).focus();
+    return;
+  }
+  if($('category').value === 'Student' && !schoolIdCamera.photo){idMessage('Take a photo of your school ID before registering.');schoolIdCamera.open.focus();return;}
+  if(!selfieCamera.photo){message('Please take your live selfie before registering.');selfieCamera.open.focus();return;}
   if(!$('consent').checked) return;
   const student = $('category').value === 'Student';
   reference ||= crypto.randomUUID();
-  const payload={ref:reference,category:$('category').value,visitor:$('visitor').value.trim(),phone:$('phone').value.trim(),email:$('email').value.trim(),message:$('query').value.trim(),consent:true,company:$('company').value,school:student ? $('school').value.trim() : '',companion:student ? $('companion').value.trim() : '',selfie,...(student ? {id:idPhoto} : {})};
+  const payload={ref:reference,category:$('category').value,visitor:$('visitor').value.trim(),phone:$('phone').value.trim(),email:$('email').value.trim(),message:$('query').value.trim(),consent:true,company:$('company').value,school:student ? $('school').value.trim() : '',companion:student ? $('companion').value.trim() : '',selfie:selfieCamera.photo,...(student ? {id:schoolIdCamera.photo} : {})};
   busy = true; document.querySelectorAll('#form fieldset').forEach(fieldset=>fieldset.disabled=true);
   $('submit').querySelector('span').textContent = 'Saving registration...'; message('Please keep this page open while we confirm your registration.');
   try {

@@ -44,7 +44,13 @@
         </div>
         <div id="student-fields" class="student-fields" hidden>
           <div class="field-grid"><div class="field"><label for="school">School name *</label><input id="school" maxlength="150" minlength="2" placeholder="Your school's name"></div><div class="field"><label for="companion">Companion's full name <span>(optional)</span></label><input id="companion" maxlength="100" placeholder="One person accompanying you"></div></div>
-          <div class="field id-field"><label for="id-photo">School ID photo *</label><div class="upload"><input id="id-photo" type="file" accept="image/*" aria-describedby="id-help"><p id="id-help">A clear photo of your school ID. Maximum 15 MB.</p><img id="id-preview" alt="Your selected school ID" hidden></div></div>
+          <section class="field id-field" aria-labelledby="id-title">
+            <h3 id="id-title">School ID photo *</h3>
+            <p id="id-help">Place your school ID in the frame and make sure the details are readable.</p>
+            <div class="id-viewfinder"><video id="id-video" autoplay muted playsinline hidden></video><img id="id-preview" alt="Your captured school ID" hidden></div>
+            <div class="camera-actions"><button id="open-id-camera" type="button" class="camera-button" aria-describedby="id-help">Open ID camera</button><button id="capture-id" type="button" class="camera-button" hidden>Take ID photo</button><button id="cancel-id-camera" type="button" class="text-button" hidden>Cancel</button></div>
+            <p id="id-status" role="status"></p>
+          </section>
         </div>
         <div class="field query-field"><label for="query">Anything you'd like to ask? <span>(optional)</span></label><textarea id="query" maxlength="1000" rows="2" placeholder="Leave a question for the school team"></textarea></div>
         <div class="honeypot" aria-hidden="true"><label for="company">Leave this blank</label><input id="company" tabindex="-1" autocomplete="off"></div>
