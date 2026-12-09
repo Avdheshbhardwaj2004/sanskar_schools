@@ -13,7 +13,7 @@ export async function khelotsavAdmin(request: Request,env: Env) {
     const where="WHERE visitor LIKE ? OR phone LIKE ? OR school LIKE ? OR reference LIKE ?"
     const query=`%${term}%`,params=[query,query,query,query]
     const [rows,count,attendees]=await Promise.all([
-      env.DB.prepare(`SELECT ${columns} FROM khelotsav_registrations ${where} ORDER BY created_at DESC LIMIT 50 OFFSET ?`).bind(...params,(page-1)*50).all(),
+      env.DB.prepare(`SELECT ${columns}, id_key <> '' AS hasId FROM khelotsav_registrations ${where} ORDER BY created_at DESC LIMIT 50 OFFSET ?`).bind(...params,(page-1)*50).all(),
       env.DB.prepare(`SELECT COUNT(*) AS total FROM khelotsav_registrations ${where}`).bind(...params).first<{total:number}>(),
       env.DB.prepare("SELECT COUNT(*) AS registrations, COALESCE(SUM(attendees),0) AS attendees FROM khelotsav_registrations").first(),
     ])

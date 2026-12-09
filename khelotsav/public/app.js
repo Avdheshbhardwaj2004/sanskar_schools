@@ -90,12 +90,14 @@ function setupCamera({video, preview, open, capture, cancel, placeholder, facing
   return camera;
 }
 
-const schoolIdCamera = setupCamera({
+const idCamera = setupCamera({
   video:'id-video', preview:'id-preview', open:'open-id-camera', capture:'capture-id',
   cancel:'cancel-id-camera', facingMode:'environment', max:1500, showMessage:idMessage,
   onCapture(camera) {
     camera.open.textContent = 'Retake ID photo';
     idMessage('Photo ready. Make sure the ID details are readable.');
+    $('aadhaar-masked').checked = false;
+    updateMaskConfirmation();
     message('');
   }
 });
@@ -111,25 +113,59 @@ const selfieCamera = setupCamera({
   }
 });
 
-function categoryChanged() {
+function updateMaskConfirmation() {
+  const needsConfirmation = $('id-type').value === 'masked-aadhaar' && Boolean(idCamera.photo);
+  $('aadhaar-mask-confirmation').hidden = !needsConfirmation;
+  $('aadhaar-masked').disabled = !needsConfirmation;
+  $('aadhaar-masked').required = needsConfirmation;
+}
+
+function idTypeChanged() {
+  if (activeCamera?.camera === idCamera) stopCamera();
+  idCamera.photo = '';
+  idCamera.preview.hidden = true;
+  idCamera.preview.removeAttribute('src');
+  idCamera.open.textContent = 'Open ID camera';
+  $('aadhaar-masked').checked = false;
+  updateMaskConfirmation();
+  idMessage('');
+
   const student = $('category').value === 'Student';
+  const type = $('id-type').value;
+  $('id-camera-controls').hidden = !student && !type;
+  $('id-help').textContent = type === 'masked-aadhaar'
+    ? 'Use the front of your Masked Aadhaar card and cover the QR code if it is visible. Only the last four digits should be visible.'
+    : student
+      ? 'Place your school ID in the frame and make sure the details are readable.'
+      : 'Place your chosen photo ID in the frame and make sure the details are readable.';
+}
+
+function updateAttendees() {
+  const category = $('category').value;
+  $('attendees').hidden = !category;
+  const count = category === 'Student' && $('companion').value.trim() ? 2 : 1;
+  $('attendee-text').textContent = `${count} ${count === 1 ? 'person' : 'people'} attending`;
+}
+
+function categoryChanged() {
+  const category = $('category').value;
+  const student = category === 'Student';
+  const visitor = Boolean(category) && !student;
   $('student-fields').hidden = !student;
   $('school').required = student;
   for (const id of ['school','companion']) $(id).disabled = !student;
-  if (!student) {
-    if (activeCamera?.camera === schoolIdCamera) stopCamera();
-    schoolIdCamera.photo = '';
-    schoolIdCamera.preview.hidden = true;
-    schoolIdCamera.preview.removeAttribute('src');
-    schoolIdCamera.open.textContent = 'Open ID camera';
-    idMessage('');
-  }
-  $('attendees').hidden = !$('category').value;
-  const count = student && $('companion').value.trim() ? 2 : 1;
-  $('attendee-text').textContent = `${count} ${count === 1 ? 'person' : 'people'} attending`;
+  $('id-section').hidden = !category;
+  $('id-title').textContent = student ? 'School ID photo *' : 'Photo ID *';
+  $('visitor-id-type').hidden = !visitor;
+  $('id-type').disabled = !visitor;
+  $('id-type').required = visitor;
+  $('id-type').value = '';
+  idTypeChanged();
+  updateAttendees();
 }
 $('category').addEventListener('change', categoryChanged);
-$('companion').addEventListener('input', categoryChanged);
+$('id-type').addEventListener('change', idTypeChanged);
+$('companion').addEventListener('input', updateAttendees);
 
 $('form').addEventListener('submit', async event => {
   event.preventDefault(); if(busy) return;
@@ -141,12 +177,12 @@ $('form').addEventListener('submit', async event => {
     (camera.capture.hidden ? camera.cancel : camera.capture).focus();
     return;
   }
-  if($('category').value === 'Student' && !schoolIdCamera.photo){idMessage('Take a photo of your school ID before registering.');schoolIdCamera.open.focus();return;}
+  const student = $('category').value === 'Student';
+  if(!idCamera.photo){idMessage(student ? 'Take a photo of your school ID before registering.' : 'Take a photo of your chosen ID before registering.');idCamera.open.focus();return;}
   if(!selfieCamera.photo){message('Please take your live selfie before registering.');selfieCamera.open.focus();return;}
   if(!$('consent').checked) return;
-  const student = $('category').value === 'Student';
   reference ||= crypto.randomUUID();
-  const payload={ref:reference,category:$('category').value,visitor:$('visitor').value.trim(),phone:$('phone').value.trim(),email:$('email').value.trim(),message:$('query').value.trim(),consent:true,company:$('company').value,school:student ? $('school').value.trim() : '',companion:student ? $('companion').value.trim() : '',selfie:selfieCamera.photo,...(student ? {id:schoolIdCamera.photo} : {})};
+  const payload={ref:reference,category:$('category').value,visitor:$('visitor').value.trim(),phone:$('phone').value.trim(),email:$('email').value.trim(),message:$('query').value.trim(),consent:true,company:$('company').value,school:student ? $('school').value.trim() : '',companion:student ? $('companion').value.trim() : '',selfie:selfieCamera.photo,id:idCamera.photo,...(student ? {} : {idType:$('id-type').value,aadhaarMasked:$('aadhaar-masked').checked})};
   busy = true; document.querySelectorAll('#form fieldset').forEach(fieldset=>fieldset.disabled=true);
   $('submit').querySelector('span').textContent = 'Saving registration...'; message('Please keep this page open while we confirm your registration.');
   try {
@@ -156,7 +192,7 @@ $('form').addEventListener('submit', async event => {
     confirmed = result.reference; $('reference').textContent = confirmed; $('form').hidden = true;
     $('receipt').hidden = false; $('receipt').focus(); stopCamera();
   } catch(error) {message(error.name === 'TimeoutError' ? 'Confirmation took too long. Please retry here with the same details; your reference stays the same.' : error.message || 'Connection interrupted. Please retry.');}
-  finally {busy = false; document.querySelectorAll('#form fieldset').forEach(fieldset=>fieldset.disabled=false); categoryChanged(); $('submit').querySelector('span').textContent = 'Register for Khelotsav';}
+  finally {busy = false; document.querySelectorAll('#form fieldset').forEach(fieldset=>fieldset.disabled=false); $('submit').querySelector('span').textContent = 'Register for Khelotsav';}
 });
 $('save-receipt').addEventListener('click',()=>{
   if(!confirmed)return;

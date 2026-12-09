@@ -24,6 +24,30 @@ test('event registration saves privately and retries cannot duplicate or overwri
   assert.equal((await db.prepare('SELECT COUNT(*) AS count FROM khelotsav_registrations').first()).count,1);
   assert.equal((await mf.dispatchFetch('https://event.test/api/photos/'+row.id)).status,404);
   assert.equal((await mf.dispatchFetch('https://event.test/api/status')).status,200);
+
+  const visitor = {...data,category:'Guardian',school:'',companion:''};
+  const {id: _photo, ...legacy} = {...visitor,ref:crypto.randomUUID()};
+  assert.equal((await send(legacy)).status,422);
+  const legacyData = {category:legacy.category,visitor:legacy.visitor,phone:legacy.phone,email:legacy.email,message:legacy.message,school:'',companion:'',selfie:legacy.selfie,id:''};
+  const legacyHash = Buffer.from(await crypto.subtle.digest('SHA-256',Buffer.from(JSON.stringify(legacyData)))).toString('hex');
+  await db.prepare('INSERT INTO khelotsav_registrations (id,reference,category,visitor,phone,selfie_key,payload_hash,consent_at,created_at) VALUES (?,?,?,?,?,?,?,?,?)')
+    .bind(legacy.ref,'KHEL-'+legacy.ref.toUpperCase(),legacy.category,legacy.visitor,legacy.phone,'legacy/selfie.jpg',legacyHash,Date.now(),Date.now()).run();
+  assert.equal((await send(legacy)).status,200);
+
+  for(const [category,idType] of [['Guardian','voter-id'],['Other','other-id'],['Other','masked-aadhaar']]){
+    const registration = {...visitor,ref:crypto.randomUUID(),category,idType};
+    assert.equal((await send({...registration,id:''})).status,422);
+    assert.equal((await send({...registration,idType:'unknown'})).status,422);
+    if(idType==='masked-aadhaar')assert.equal((await send(registration)).status,422);
+    const submission = {...registration,aadhaarMasked:idType==='masked-aadhaar'};
+    const saved = await send(submission);
+    assert.equal(saved.status,200,await saved.clone().text());
+    assert.deepEqual(await (await send(submission)).json(),await saved.json());
+    const stored = await db.prepare('SELECT id_key,attendees FROM khelotsav_registrations WHERE id = ?').bind(registration.ref).first();
+    assert.ok(stored.id_key.endsWith('/'+idType+'.jpg'));
+    assert.equal(stored.attendees,1);
+    assert.ok(await bucket.get(stored.id_key));
+  }
 });
 
 test('Excel download is an XLSX package with safe literal cells and readable Unicode',()=>{

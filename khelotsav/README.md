@@ -11,10 +11,11 @@ update status, and download a real Excel `.xlsx` workbook. Excel exports may als
 be imported into Google Sheets; there is no automatic Google Sheets sync.
 Existing Google form records are not imported or modified.
 
-The public page uses one continuous registration form. Visitor details, school ID
-when applicable, live selfie, consent and submission are on the same page; there
-is no introductory landing section or multi-step wizard. The responsive sports
-poster becomes a compact event banner on phones.
+The public page uses one continuous registration form. Students capture their
+school ID. Guardians and other visitors can capture a Voter ID, another
+government-issued photo ID, or a Masked Aadhaar card with the QR code covered.
+Every category also takes a live selfie and consents before submission.
+The responsive sports poster becomes a compact event banner on phones.
 
 ## Development and deployment
 

@@ -44,14 +44,26 @@
         </div>
         <div id="student-fields" class="student-fields" hidden>
           <div class="field-grid"><div class="field"><label for="school">School name *</label><input id="school" maxlength="150" minlength="2" placeholder="Your school's name"></div><div class="field"><label for="companion">Companion's full name <span>(optional)</span></label><input id="companion" maxlength="100" placeholder="One person accompanying you"></div></div>
-          <section class="field id-field" aria-labelledby="id-title">
-            <h3 id="id-title">School ID photo *</h3>
-            <p id="id-help">Place your school ID in the frame and make sure the details are readable.</p>
-            <div class="id-viewfinder"><video id="id-video" autoplay muted playsinline hidden></video><img id="id-preview" alt="Your captured school ID" hidden></div>
+        </div>
+        <section id="id-section" class="field id-field" aria-labelledby="id-title" hidden>
+          <h3 id="id-title">ID photo *</h3>
+          <div id="visitor-id-type" class="field" hidden>
+            <label for="id-type">Which photo ID will you use? *</label>
+            <select id="id-type">
+              <option value="">Choose a photo ID</option>
+              <option value="voter-id">Voter ID</option>
+              <option value="other-id">Other government-issued photo ID</option>
+              <option value="masked-aadhaar">Masked Aadhaar card</option>
+            </select>
+          </div>
+          <div id="id-camera-controls" hidden>
+            <p id="id-help"></p>
+            <div class="id-viewfinder"><video id="id-video" autoplay muted playsinline hidden></video><img id="id-preview" alt="Your captured ID" hidden></div>
             <div class="camera-actions"><button id="open-id-camera" type="button" class="camera-button" aria-describedby="id-help">Open ID camera</button><button id="capture-id" type="button" class="camera-button" hidden>Take ID photo</button><button id="cancel-id-camera" type="button" class="text-button" hidden>Cancel</button></div>
             <p id="id-status" role="status"></p>
-          </section>
-        </div>
+            <label class="consent" id="aadhaar-mask-confirmation" hidden><input type="checkbox" id="aadhaar-masked"><span>I checked that the first eight digits and the QR code are hidden in this photo.</span></label>
+          </div>
+        </section>
         <div class="field query-field"><label for="query">Anything you'd like to ask? <span>(optional)</span></label><textarea id="query" maxlength="1000" rows="2" placeholder="Leave a question for the school team"></textarea></div>
         <div class="honeypot" aria-hidden="true"><label for="company">Leave this blank</label><input id="company" tabindex="-1" autocomplete="off"></div>
       </fieldset>

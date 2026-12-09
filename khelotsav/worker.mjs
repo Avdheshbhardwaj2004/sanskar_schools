@@ -18,20 +18,28 @@ export async function register(request, env) {
   if (!p || typeof p !== 'object') return reply({message:'Invalid registration.'},400);
   if (p.company) return reply({message:'Unable to accept registration.'},422);
   const text=(v,min,max)=>typeof v==='string' && v.trim().length>=min && v.length<=max;
-  const selfie=photo(p.selfie),id=p.category==='Student'?photo(p.id):null;
-  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(p.ref||'') || !['Student','Guardian','Other'].includes(p.category) || !text(p.visitor,2,100) || !text(p.phone,10,20) || !/^(?:\+?91[ -]?)?[6-9][0-9]{9}$/.test(p.phone.trim()) || !text(p.email,0,150) || (p.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)) || !text(p.message,0,1000) || p.consent!==true || !selfie || (p.category==='Student' && (!text(p.school,2,150)||!text(p.companion,0,100)||!id))) return reply({message:'Check your name, mobile number, school ID, consent and live selfie.'},422);
-  const data={category:p.category,visitor:p.visitor.trim(),phone:p.phone.trim(),email:p.email.trim(),message:p.message.trim(),school:p.category==='Student'?p.school.trim():'',companion:p.category==='Student'?p.companion.trim():'',selfie:p.selfie,id:p.category==='Student'?p.id:''};
+  const student=p.category==='Student';
+  const selfie=photo(p.selfie),id=photo(p.id);
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(p.ref||'') || !['Student','Guardian','Other'].includes(p.category) || !text(p.visitor,2,100) || !text(p.phone,10,20) || !/^(?:\+?91[ -]?)?[6-9][0-9]{9}$/.test(p.phone.trim()) || !text(p.email,0,150) || (p.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)) || !text(p.message,0,1000) || p.consent!==true || !selfie || (student && (!text(p.school,2,150)||!text(p.companion,0,100)||!id))) return reply({message:'Check your details, consent, ID photo and live selfie.'},422);
+  const idRequired={message:'Choose a photo ID and take a clear photo before registering.'};
+  // Older visitor forms sent neither field. Allow their exact retries only.
+  const legacyVisitor=!student && p.id===undefined && p.idType===undefined;
+  if(!student && !legacyVisitor && (!id || !['voter-id','other-id','masked-aadhaar'].includes(p.idType))) return reply(idRequired,422);
+  if(!student && p.idType==='masked-aadhaar' && p.aadhaarMasked!==true) return reply({message:'Confirm that the first eight Aadhaar digits and the QR code are hidden in the photo.'},422);
+  const data={category:p.category,visitor:p.visitor.trim(),phone:p.phone.trim(),email:p.email.trim(),message:p.message.trim(),school:student?p.school.trim():'',companion:student?p.companion.trim():'',selfie:p.selfie,id:id?p.id:'',...(!student && id ? {idType:p.idType} : {})};
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(data))))).map(b=>b.toString(16).padStart(2,'0')).join('');
   const ref=p.ref.toLowerCase(),reference='KHEL-'+ref.toUpperCase();
   try {
     const previous=await env.DB.prepare('SELECT payload_hash FROM khelotsav_registrations WHERE id = ?').bind(ref).first();
     if(previous)return previous.payload_hash===hash?reply({ok:true,reference}):reply({message:'These details differ from a registration already saved with this reference. Contact the school for a correction.'},409);
+    if(legacyVisitor)return reply(idRequired,422);
     const prefix=`khelotsav/${ref}/${hash}`;
-    await env.FILES.put(`${prefix}/selfie.jpg`,selfie,{httpMetadata:{contentType:'image/jpeg'}});
-    if(id)await env.FILES.put(`${prefix}/school-id.jpg`,id,{httpMetadata:{contentType:'image/jpeg'}});
-    await env.DB.prepare(`INSERT OR IGNORE INTO khelotsav_registrations (id,reference,category,visitor,phone,email,school,companion,message,attendees,selfie_key,id_key,payload_hash,status,consent_at,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,'new',?,?)`).bind(ref,reference,data.category,data.visitor,data.phone,data.email,data.school,data.companion,data.message,data.companion?2:1,`${prefix}/selfie.jpg`,id?`${prefix}/school-id.jpg`:'',hash,Date.now(),Date.now()).run();
+    const selfieKey=`${prefix}/selfie.jpg`,idKey=`${prefix}/${student?'school-id':p.idType}.jpg`;
+    await env.FILES.put(selfieKey,selfie,{httpMetadata:{contentType:'image/jpeg'}});
+    await env.FILES.put(idKey,id,{httpMetadata:{contentType:'image/jpeg'}});
+    await env.DB.prepare(`INSERT OR IGNORE INTO khelotsav_registrations (id,reference,category,visitor,phone,email,school,companion,message,attendees,selfie_key,id_key,payload_hash,status,consent_at,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,'new',?,?)`).bind(ref,reference,data.category,data.visitor,data.phone,data.email,data.school,data.companion,data.message,data.companion?2:1,selfieKey,idKey,hash,Date.now(),Date.now()).run();
     const saved=await env.DB.prepare('SELECT payload_hash FROM khelotsav_registrations WHERE id = ?').bind(ref).first();
-    if(!saved || saved.payload_hash!==hash){if(saved){await env.FILES.delete([`${prefix}/selfie.jpg`,`${prefix}/school-id.jpg`]);}return reply({message:'This reference already has different details. Contact the school.'},409);}
+    if(!saved || saved.payload_hash!==hash){if(saved){await env.FILES.delete([selfieKey,idKey]);}return reply({message:'This reference already has different details. Contact the school.'},409);}
     return reply({ok:true,reference});
   }catch{return reply({message:'We could not confirm your registration. Retry here with the same details; your reference stays the same.'},503);}
 }
